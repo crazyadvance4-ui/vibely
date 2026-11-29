@@ -218,6 +218,59 @@
 <body>
 
   <header>Vibely ✨</header>
+    <!-- CREATE NEW ACCOUNT -->
+  <div class="upload-box" id="createAccountBox">
+    <div class="upload-title">✨ Create New Account</div>
+
+    <input
+      type="text"
+      id="accName"
+      class="caption-input"
+      placeholder="Full Name"
+    >
+
+    <input
+      type="text"
+      id="accUsername"
+      class="caption-input"
+      placeholder="Username (e.g. rahul_vibe)"
+    >
+
+    <input
+      type="tel"
+      id="accMobile"
+      class="caption-input"
+      placeholder="Mobile number (e.g. 9876543210)"
+    >
+
+    <input
+      type="email"
+      id="accEmail"
+      class="caption-input"
+      placeholder="Email address"
+    >
+
+    <div style="margin-bottom: 10px; font-size: 14px;">
+      <div style="margin-bottom: 6px; font-weight: bold;">Send verification code to:</div>
+      <label style="margin-right: 16px;">
+        <input type="radio" name="otpChannel" value="email" checked> Email
+      </label>
+      <label>
+        <input type="radio" name="otpChannel" value="phone"> Phone
+      </label>
+    </div>
+
+    <button
+      type="button"
+      class="upload-btn"
+      onclick="handleSendAccountCode()"
+    >
+      📩 Send Verification Code
+    </button>
+
+    <div id="accountStatus" class="upload-status"></div>
+  </div>
+  
 
 
   <!-- UPLOAD VIDEO -->
