@@ -651,6 +651,14 @@
 
       status.textContent = `🎉 Account open ho gaya! Welcome ${activeName} (@${activeUsername})`;
       document.getElementById("otpVerifyBox").style.display = "none";
+            localStorage.setItem("vibely_current_user", JSON.stringify({
+        name: activeName,
+        username: activeUsername,
+        email: email,
+        mobile: meta.mobile || document.getElementById("accMobile").value.trim()
+      }));
+      document.getElementById("createAccountBox").style.display = "none";
+    
         }
     
   
