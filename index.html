@@ -570,7 +570,7 @@
       otpTimerInterval = setInterval(updateTimer, 1000);
     }
 
-    function handleSendAccountCode() {
+        async function handleSendAccountCode() {
       const name = document.getElementById("accName").value.trim();
       const username = document.getElementById("accUsername").value.trim();
       const mobile = document.getElementById("accMobile").value.trim();
@@ -589,12 +589,33 @@
         return;
       }
 
+      status.textContent = "⏳ Verification code bheja ja raha hai...";
+
+      const { error } = await supabaseClient.auth.signInWithOtp({
+        email: email,
+        options: {
+          shouldCreateUser: true,
+          data: {
+            full_name: name,
+            username: username,
+            mobile: mobile
+          }
+        }
+      });
+
+      if (error) {
+        console.error("OTP send error:", error);
+        status.textContent = "❌ Code bhejne mein error aaya: " + error.message;
+        return;
+      }
+
       otpBox.style.display = "block";
       status.textContent = `📩 Verification code ${email} par bhej diya gaya hai (sirf 1 minute tak valid).`;
       startOtpCountdown();
     }
 
-    function handleVerifyAccountCode() {
+    async function handleVerifyAccountCode() {
+      const email = document.getElementById("accEmail").value.trim();
       const code = document.getElementById("otpCodeInput").value.trim();
       const status = document.getElementById("accountStatus");
 
@@ -603,13 +624,34 @@
         return;
       }
 
-      if (!code) {
-        status.textContent = "⚠️ Kripya verification code daalein.";
+      if (!email || !code) {
+        status.textContent = "⚠️ Kripya Email aur verification code dono daalein.";
         return;
       }
 
-      status.textContent = `⏳ Code (${code}) verify karke account open karne ka real Supabase step next hai.`;
-    }
+      status.textContent = "⏳ Code verify ho raha hai...";
+
+      const { data, error } = await supabaseClient.auth.verifyOtp({
+        email: email,
+        token: code,
+        type: "email"
+      });
+
+      if (error) {
+        console.error("OTP verify error:", error);
+        status.textContent = "❌ Invalid ya expired code: " + error.message;
+        return;
+      }
+
+      clearInterval(otpTimerInterval);
+
+      const meta = data?.user?.user_metadata || {};
+      const activeName = meta.full_name || document.getElementById("accName").value.trim();
+      const activeUsername = meta.username || document.getElementById("accUsername").value.trim();
+
+      status.textContent = `🎉 Account open ho gaya! Welcome ${activeName} (@${activeUsername})`;
+      document.getElementById("otpVerifyBox").style.display = "none";
+        }
     
   
     async function openSearch() {
