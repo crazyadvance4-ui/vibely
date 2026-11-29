@@ -513,6 +513,22 @@
   uploadBox.style.display = "block";
   window.scrollTo(0, 0);
     }
+       function handleSendAccountCode() {
+      const name = document.getElementById("accName").value.trim();
+      const username = document.getElementById("accUsername").value.trim();
+      const mobile = document.getElementById("accMobile").value.trim();
+      const email = document.getElementById("accEmail").value.trim();
+      const channel = document.querySelector('input[name="otpChannel"]:checked').value;
+      const status = document.getElementById("accountStatus");
+
+      if (!name || !username || !mobile || !email) {
+        status.textContent = "⚠️ Kripya Name, Username, Mobile no aur Email teeno-charo bhar dein.";
+        return;
+      }
+
+      const target = channel === "email" ? email : mobile;
+      status.textContent = `✅ Form ready! Code ${channel.toUpperCase()} (${target}) par bhejne ka step next hai.`;
+       }
     
   
     async function openSearch() {
