@@ -270,6 +270,33 @@
 
     <div id="accountStatus" class="upload-status"></div>
   </div>
+      <div id="otpVerifyBox" style="display:none; margin-top:12px;">
+      <div id="otpTimerText" style="font-size:13px; color:#555; margin-bottom:8px;"></div>
+      <input
+        type="text"
+        id="otpCodeInput"
+        class="caption-input"
+        placeholder="Enter 1-min verification code"
+      >
+      <button
+        type="button"
+        class="upload-btn"
+        onclick="handleVerifyAccountCode()"
+      >
+        ✅ Verify & Open Account
+      </button>
+      <button
+        type="button"
+        id="resendCodeBtn"
+        class="upload-btn"
+        style="margin-top:8px; background:#555;"
+        onclick="handleSendAccountCode()"
+        disabled
+      >
+        🔁 Resend Code (1 min)
+      </button>
+      </div>
+  
   
 
 
