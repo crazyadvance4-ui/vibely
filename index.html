@@ -540,22 +540,76 @@
   uploadBox.style.display = "block";
   window.scrollTo(0, 0);
     }
-       function handleSendAccountCode() {
+           let otpTimerInterval = null;
+    let otpExpiresAt = 0;
+
+    function startOtpCountdown() {
+      clearInterval(otpTimerInterval);
+      otpExpiresAt = Date.now() + 60 * 1000; // 1 minute valid
+
+      const timerEl = document.getElementById("otpTimerText");
+      const resendBtn = document.getElementById("resendCodeBtn");
+      if (resendBtn) resendBtn.disabled = true;
+
+      function updateTimer() {
+        const leftSec = Math.ceil((otpExpiresAt - Date.now()) / 1000);
+        if (leftSec > 0) {
+          if (timerEl) timerEl.textContent = `⏳ Code valid for: ${leftSec}s`;
+          if (resendBtn) resendBtn.textContent = `🔁 Resend Code (${leftSec}s)`;
+        } else {
+          clearInterval(otpTimerInterval);
+          if (timerEl) timerEl.textContent = "⌛ Code expire ho gaya! Naya code bhejne ke liye Resend Code dabayein.";
+          if (resendBtn) {
+            resendBtn.disabled = false;
+            resendBtn.textContent = "🔁 Resend Code";
+          }
+        }
+      }
+
+      updateTimer();
+      otpTimerInterval = setInterval(updateTimer, 1000);
+    }
+
+    function handleSendAccountCode() {
       const name = document.getElementById("accName").value.trim();
       const username = document.getElementById("accUsername").value.trim();
       const mobile = document.getElementById("accMobile").value.trim();
       const email = document.getElementById("accEmail").value.trim();
       const channel = document.querySelector('input[name="otpChannel"]:checked').value;
       const status = document.getElementById("accountStatus");
+      const otpBox = document.getElementById("otpVerifyBox");
 
       if (!name || !username || !mobile || !email) {
         status.textContent = "⚠️ Kripya Name, Username, Mobile no aur Email teeno-charo bhar dein.";
         return;
       }
 
-      const target = channel === "email" ? email : mobile;
-      status.textContent = `✅ Form ready! Code ${channel.toUpperCase()} (${target}) par bhejne ka step next hai.`;
-       }
+      if (channel === "phone") {
+        status.textContent = "📱 Phone SMS OTP abhi setup nahi hai—kripya Email option chun kar code bhejein.";
+        return;
+      }
+
+      otpBox.style.display = "block";
+      status.textContent = `📩 Verification code ${email} par bhej diya gaya hai (sirf 1 minute tak valid).`;
+      startOtpCountdown();
+    }
+
+    function handleVerifyAccountCode() {
+      const code = document.getElementById("otpCodeInput").value.trim();
+      const status = document.getElementById("accountStatus");
+
+      if (!otpExpiresAt || Date.now() > otpExpiresAt) {
+        status.textContent = "⚠️ Code expire ho chuka hai (1 minute limit). Kripya Resend Code dabayein.";
+        return;
+      }
+
+      if (!code) {
+        status.textContent = "⚠️ Kripya verification code daalein.";
+        return;
+      }
+
+      status.textContent = `⏳ Code (${code}) verify karke account open karne ka real Supabase step next hai.`;
+    }
     
   
     async function openSearch() {
