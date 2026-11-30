@@ -765,12 +765,12 @@ async function runSearch(value) {
 }
     function openProfile() {
         const uploadBox =
-          document.querySelector(".upload-box");
+          
 
   if (uploadBox) {
     uploadBox.style.display = "none";
   }
-  const feed = document.querySelector(".feed");
+  const feed = document.getElementById("uploadBox");
 
   feed.innerHTML = `
     <div class="post" style="padding:25px; text-align:center;">
