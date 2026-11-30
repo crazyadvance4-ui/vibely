@@ -1576,7 +1576,19 @@ loadComments(1);
 loadComments(2);
 
 loadLikes();
+function toggleMenu() {
+  const menu = document.getElementById("accountMenu");
+  menu.style.display =
+    menu.style.display === "none" ? "block" : "none";
+}
 
+function openCreateAccountScreen() {
+  document.getElementById("accountMenu").style.display = "none";
+  document.getElementById("uploadBox").style.display = "none";
+  document.querySelector(".feed").style.display = "none";
+  document.getElementById("createAccountScreen").style.display = "block";
+  document.getElementById("createAccountBox").style.display = "block";
+}
 </script>
 
 </body>
