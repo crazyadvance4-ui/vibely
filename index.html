@@ -672,13 +672,15 @@
     
         }
         async function checkExistingVibelySession() {
-      const { data } = await supabaseClient.auth.getSession();
-      const savedUser = JSON.parse(localStorage.getItem("vibely_current_user") || "null");
-alert("Supabase Session: " + Boolean(data?.session?.user) +
-"\nSaved User: " + Boolean(savedUser));
-      if (data?.session?.user || savedUser) {
-        const box = document.getElementById("createAccountBox");
-        if (box) box.style.display = "none";
+  const { data } = await supabaseClient.auth.getSession();
+
+  const savedUser = JSON.parse(
+    localStorage.getItem("vibely_current_user") || "null"
+  );
+
+  if (data?.session?.user || savedUser) {
+    const box = document.getElementById("createAccountBox");
+    if (box) box.style.display = "none";
       }
     }
 
