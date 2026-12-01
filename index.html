@@ -771,7 +771,8 @@ async function runSearch(value) {
   }
 
   const feed = document.querySelector(".feed");
- ` `
+
+  feed.innerHTML = `
     <div class="post" style="padding:25px; text-align:center;">
 
       <div style="font-size:70px;">👤</div>
@@ -807,7 +808,7 @@ async function runSearch(value) {
   `;
 
   loadProfileStats();
-    loadProfileVideos();
+  loadProfileVideos();
     }
         async function loadProfileVideos() {
   const feed = document.querySelector(".feed");
