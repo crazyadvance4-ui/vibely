@@ -773,6 +773,9 @@ async function runSearch(value) {
   }
 
   const feed = document.querySelector(".feed");
+      const currentUser = JSON.parse(
+  localStorage.getItem("vibely_current_user") || "null"
+);
       feed.style.display = "block";
 
   feed.innerHTML = `
@@ -781,8 +784,12 @@ async function runSearch(value) {
       <div style="font-size:70px;">👤</div>
 
       <h2 style="margin:10px 0;">
-        Vibely User
-      </h2>
+  ${currentUser?.name || "Vibely User"}
+</h2>
+
+<p style="color:#666;">
+  @${currentUser?.username || "username"}
+</p>
 
       <p style="font-size:16px; color:#666;">
         Welcome to your Vibely Profile 🎬✨
