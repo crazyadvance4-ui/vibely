@@ -1210,12 +1210,15 @@ async function runSearch(value) {
         );
 
 
-      const file =
+       file =
         videoInput.files[0];
 
 
       const caption =
-        captionInput.value.trim();
+  captionInput.value.trim();
+      const currentUser = JSON.parse(
+  localStorage.getItem("vibely_current_user") || "null"
+);
 
 
       if (!file) {
@@ -1311,7 +1314,7 @@ async function runSearch(value) {
             .from("posts")
             .insert({
 
-              username: "Vibely User",
+              username: currentUser?.username || "Vibely User",
 
               caption:
                 caption ||
