@@ -1362,6 +1362,7 @@ async function runSearch(value) {
 
         status.textContent =
           "❌ Upload failed.";
+        status.textContent = "❌ " + error.message;
 
         alert(
           "Video upload nahi hua. Console error check karo."
