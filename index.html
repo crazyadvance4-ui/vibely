@@ -822,11 +822,13 @@ async function runSearch(value) {
     }
         async function loadProfileVideos() {
   const feed = document.querySelector(".feed");
-
+const currentUser = JSON.parse(
+  localStorage.getItem("vibely_current_user") || "null"
+);
   const { data, error } = await supabaseClient
     .from("posts")
     .select("id, username, caption, video_url, likes")
-    .eq("username", "Vibely User")
+    .eq("username", currentUser?.username || "Vibely User")
     .order("id", { ascending: false });
 
   if (error) {
