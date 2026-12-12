@@ -1397,24 +1397,38 @@ function addVideoPostToFeed(postData) {
   post.className = "post";
 
   post.dataset.postId = postData.id;
+  const isImage = /\.(jpg|jpeg|png|gif|webp|avif)(\?|$)/i.test(
+  postData.video_url || ""
+);
 
   post.innerHTML = `
 
     <div class="user">
       👤 ${escapeHtml(postData.username)}
     </div>
-
+    
+${isImage
+  ? `
     <div class="video">
-
+      <img
+        src="${postData.video_url}"
+        alt="Vibely photo"
+        style="width:100%;height:auto;display:block;"
+      >
+    </div>
+  `
+  : `
+    <div class="video">
       <video
         controls
         playsinline
         preload="metadata"
         src="${postData.video_url}"
       ></video>
-
     </div>
-
+  `
+}
+    
     <div class="actions">
 
       <button
