@@ -836,28 +836,49 @@ const currentUser = JSON.parse(
     return;
   }
 
-  const videos = data.filter(post => post.video_url);
+  const videos = data.filter(po
+  const posts = data.filter(post => post.video_url);
 
-  videos.forEach(post => {
-    const videoPost = document.createElement("div");
+posts.forEach(post => {
+  const postElement = document.createElement("div");
 
-    videoPost.className = "post";
+  postElement.className = "post";
 
-    videoPost.innerHTML = `
-      <div style="font-weight:bold;">${post.username}</div>
-      <p>${post.caption || ""}</p>
+  const isImage = /\.(jpg|jpeg|png|gif|webp|avif)(\?|$)/i.test(
+    post.video_url || ""
+  );
 
-      <video
-        src="${post.video_url}"
-        controls
-        style="width:100%; border-radius:12px;">
-      </video>
+  postElement.innerHTML = `
+    <div style="font-weight:bold;">
+      ${escapeHtml(post.username)}
+    </div>
 
-      <div>❤️ ${post.likes || 0}</div>
-    `;
+    <p>${escapeHtml(post.caption || "")}</p>
 
-    feed.appendChild(videoPost);
-  });
+    ${
+      isImage
+        ? `
+          <img
+            src="${post.video_url}"
+            alt="Vibely photo"
+            style="width:100%;height:auto;border-radius:12px;"
+          >
+        `
+        : `
+          <video
+            src="${post.video_url}"
+            controls
+            playsinline
+            style="width:100%;border-radius:12px;">
+          </video>
+        `
+    }
+
+    <div>❤️ ${post.likes || 0}</div>
+  `;
+
+  feed.appendChild(postElement);
+});
         }
     
 async function loadProfileStats() {
