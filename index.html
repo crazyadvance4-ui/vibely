@@ -1242,14 +1242,11 @@ async function loadProfileStats() {
 
 
       if (
-        !file.type.startsWith("video/")
-      ) {
-
-        alert(
-          "Sirf video file select karo."
-        );
-
-        return;
+  !file.type.startsWith("video/") &&
+  !file.type.startsWith("image/")
+) {
+  alert("Sirf photo ya video file select karo.");
+  return;
       }
 
 
