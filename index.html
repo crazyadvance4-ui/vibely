@@ -1252,27 +1252,22 @@ async function loadProfileStats() {
 
 
       if (!file) {
-
-        alert(
-          "Pehle video select karo."
-        );
-
-        return;
+  alert("Pehle photo ya video select karo.");
+  return;
       }
-
 
       if (
   !file.type.startsWith("video/") &&
   !file.type.startsWith("image/")
 ) {
   alert("Sirf photo ya video file select karo.");
+  if (
+  !file.type.startsWith("video/") &&
+  !file.type.startsWith("image/")
+) {
+  alert("Sirf photo ya video file select karo.");
   return;
-      }
-
-
-      uploadBtn.disabled = true;
-
-      status.textContent =
+  }
         "⏳ Video upload ho raha hai...";
 
 
