@@ -1339,8 +1339,10 @@ status.textContent = "⏳ Photo/Video upload ho raha hai...";
               username: currentUser?.username || "Vibely User",
 
               caption:
-                caption ||
-                "My new Vibely video 🎬✨",
+  caption ||
+  (file.type.startsWith("image/")
+    ? "My new Vibely photo 📸✨"
+    : "My new Vibely video 🎬✨"),
 
               likes: 0,
 
@@ -1362,7 +1364,7 @@ status.textContent = "⏳ Photo/Video upload ho raha hai...";
         }
 
 
-        status.textContent =
+      status.textContent =
   "✅ Photo/Video successfully uploaded!";
 
 
