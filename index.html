@@ -907,6 +907,100 @@ async function loadProfileStats() {
     data.reduce((total, post) => total + (post.likes || 0), 0);
 }
     
+async function openUserProfile(username) {
+  const feed = document.querySelector(".feed");
+  const currentUser = JSON.parse(
+    localStorage.getItem("vibely_current_user") || "null"
+  );
+
+  if (!username) return;
+
+  const isOwnProfile =
+    currentUser?.username === username;
+
+  feed.style.display = "block";
+
+  feed.innerHTML = `
+    <div class="post" style="padding:20px;text-align:center;">
+
+      <div style="font-size:65px;">👤</div>
+
+      <h2>${escapeHtml(username)}</h2>
+
+      <p style="color:#666;">@${escapeHtml(username)}</p>
+
+      <div style="
+        display:flex;
+        justify-content:space-around;
+        padding:18px;
+        background:#f5f5f5;
+        border-radius:12px;
+        margin-top:20px;
+      ">
+        <div>
+          <b id="otherPosts">0</b><br>Posts
+        </div>
+        <div>
+          <b id="otherFollowers">0</b><br>Followers
+        </div>
+        <div>
+          <b id="otherFollowing">0</b><br>Following
+        </div>
+      </div>
+
+      ${isOwnProfile ? "" : `
+        <button
+          style="width:100%;padding:12px;margin-top:15px;"
+          disabled
+        >
+          Follow (Coming Soon)
+        </button>
+      `}
+
+    </div>
+
+    <div id="otherUserPosts"></div>
+  `;
+
+  const { data, error } = await supabaseClient
+    .from("posts")
+    .select("id,username,caption,video_url,likes")
+    .eq("username", username)
+    .order("id", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  document.getElementById("otherPosts").textContent =
+    data.filter(post => post.video_url).length;
+
+  const postsBox = document.getElementById("otherUserPosts");
+
+  data.filter(post => post.video_url).forEach(post => {
+    const item = document.createElement("div");
+    item.className = "post";
+
+    const isImage =
+      /\.(jpg|jpeg|png|gif|webp|avif)(\?|$)/i.test(
+        post.video_url || ""
+      );
+
+    item.innerHTML = `
+      <p>${escapeHtml(post.caption || "")}</p>
+      ${
+        isImage
+          ? `<img src="${post.video_url}" style="width:100%;border-radius:12px;">`
+          : `<video src="${post.video_url}" controls playsinline style="width:100%;"></video>`
+      }
+      <p>❤️ ${post.likes || 0} likes</p>
+    `;
+
+    postsBox.appendChild(item);
+  });
+}
+
 
 
     // =========================
