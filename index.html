@@ -752,7 +752,12 @@ async function runSearch(value) {
 
   results.innerHTML = matches.map(post => `
     <div class="post" style="margin-top:15px;">
-      <b>${post.username || "Vibely User"}</b>
+    <b
+  onclick="openUserProfile(decodeURIComponent('${encodeURIComponent(post.username || "Vibely User")}'))"
+  style="cursor:pointer;color:#1877f2;"
+>
+  ${escapeHtml(post.username || "Vibely User")}
+</b>
       <p>${post.caption || ""}</p>
 
       ${
