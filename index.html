@@ -538,26 +538,26 @@
 
   </div>
 
-
   <script>
+    window.addEventListener("error", (e) => {
+      alert("JS Error: " + e.message + " (Line " + e.lineno + ")");
+    });
+
     function openUpload() {
-      <script>
-window.addEventListener("error", (e) => {
-  alert("JS Error: " + e.message + " (Line " + e.lineno + ")");
-});
-function openUpload() {
-  const uploadBox = document.getElementById("uploadBox");
+      const uploadBox = document.getElementById("uploadBox");
 
-  if (!uploadBox) {
-    alert("Upload box nahi mila");
-    return;
-  }
+      if (!uploadBox) {
+        alert("Upload box nahi mila");
+        return;
+      }
 
-  uploadBox.style.display = "block";
-  window.scrollTo(0, 0);
+      uploadBox.style.display = "block";
+      window.scrollTo(0, 0);
     }
-           let otpTimerInterval = null;
+
+    let otpTimerInterval = null;
     let otpExpiresAt = 0;
+    
 
     function startOtpCountdown() {
       clearInterval(otpTimerInterval);
