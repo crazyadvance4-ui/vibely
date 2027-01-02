@@ -914,257 +914,78 @@ async function loadProfileStats() {
   profileLikes.textContent =
     data.reduce((total, post) => total + (post.likes || 0), 0);
 }
-    
-
-
-async function openUserProfile(username) {
-
-  const feed = document.querySelector(".feed");
-
-  if (!feed || !username) return;
-
-  const currentUser = JSON.parse(
-    localStorage.getItem("vibely_current_user") || "null"
-  );
-
-  const myUsername = currentUser?.username;
-
-  const isOwnProfile = myUsername === username;
-
-  feed.style.display = "block";
-
-  feed.innerHTML = `
-    <div class="post" style="padding:20px;text-align:center;">
-
-      <div style="font-size:65px;">👤</div>
-
-      <h2>${escapeHtml(username)}</h2>
-
-      <p style="color:#666;">@${escapeHtml(username)}</p>
-
-      <div style="
-        display:flex;
-        justify-content:space-around;
-        padding:18px;
-        background:#f5f5f5;
-        border-radius:12px;
-        margin-top:20px;
-      ">
-        <div>
-          <b id="otherPosts">0</b><br>Posts
-        </div>
-
-        <div>
-          <b id="otherFollowers">0</b><br>Followers
-        </div>
-
-        <div>
-          <b id="otherFollowing">0</b><br>Following
-        </div>
-      </div>
-
-      ${isOwnProfile ? "" : `
-        <button
-          id="followBtn"
-          style="width:100%;padding:12px;margin-top:15px;"
-        >
-          Loading...
-        </button>
-      `}
-
-    </div>
-
-    <div id="otherUserPosts"></div>
-  `;
-
-  const postsBox = document.getElementById("otherUserPosts");
-
-  try {
-
-    const { data, error } = await supabaseClient
-      .from("posts")
-      .select("id,username,caption,video_url,likes")
-      .eq("username", username)
-      .order("id", { ascending: false });
-
-    if (error) throw error;
-
-    const userPosts = (data || []).filter(
-      post => post.video_url
-    );
-
-    document.getElementById("otherPosts").textContent =
-      userPosts.length;
-
-    userPosts.forEach(post => {
-
-      const item = document.createElement("div");
-      item.className = "post";
-
-      const isImage =
-        /\.(jpg|jpeg|png|gif|webp|avif)(\?|$)/i.test(
-          post.video_url || ""
-        );
-
-      item.innerHTML = `
-        <p>${escapeHtml(post.caption || "")}</p>
-
-        ${
-          isImage
-            ? `<img src="${escapeHtml(post.video_url)}"
-                style="width:100%;border-radius:12px;">`
-            : `<video src="${escapeHtml(post.video_url)}"
-                controls playsinline
-                style="width:100%;"></video>`
-        }
-
-        <p>❤️ ${post.likes || 0} likes</p>
-      `;
-
-      postsBox.appendChild(item);
-
-    });
-
-    // FOLLOW SYSTEM
-
-    if (isOwnProfile) return;
-
-    const followBtn = document.getElementById("followBtn");
-
-    const { data: authData, error: authError } =
-      await supabaseClient.auth.getUser();
-
-    if (authError) throw authError;
-
-    if (!authData?.user || !myUsername) {
-      followBtn.textContent = "Login required";
-      followBtn.disabled = true;
-      return;
-    }
-
-    if (myUsername === username) return;
-
-    async function updateFollowCounts() {
-
-      const { count: followers, error: e1 } =
-        await supabaseClient
-          .from("follows")
-          .select("id", { count: "exact", head: true })
-          .eq("following_username", username);
-
-      if (e1) throw e1;
-
-      const { count: following, error: e2 } =
-        await supabaseClient
-          .from("follows")
-          .select("id", { count: "exact", head: true })
-          .eq("follower_username", username);
-
-      if (e2) throw e2;
-
-      document.getElementById("otherFollowers").textContent =
-        followers ?? 0;
-
-      document.getElementById("otherFollowing").textContent =
-        following ?? 0;
-    }
-
-    async function checkFollowStatus() {
-
-      const { data, error } = await supabaseClient
-        .from("follows")
-        .select("id")
-        .eq("follower_username", myUsername)
-        .eq("following_username", username)
-        .limit(1);
-
-      if (error) throw error;
-
-      return (data || []).length > 0;
-    }
-
-    let isFollowing = await checkFollowStatus();
-
-    function showFollowButton() {
-      followBtn.textContent =
-        isFollowing ? "Following" : "Follow";
-    }
-
-    await updateFollowCounts();
-
-    showFollowButton();
-
-    followBtn.addEventListener("click", async () => {
-
-      if (followBtn.disabled) return;
-
-      followBtn.disabled = true;
-
-      try {
-
-        if (isFollowing) {
-
-          const { error } = await supabaseClient
-            .from("follows")
-            .delete()
-            .eq("follower_username", myUsername)
-            .eq("following_username", username);
-
-          if (error) throw error;
-
-          isFollowing = false;
-
-        } else {
-
-          const { data: existing, error: checkError } =
-            await supabaseClient
-              .from("follows")
-              .select("id")
-              .eq("follower_username", myUsername)
-              .eq("following_username", username)
-              .limit(1);
-
-          if (checkError) throw checkError;
-
-          if (!existing || existing.length === 0) {
-
-            const { error } = await supabaseClient
-              .from("follows")
-              .insert({
-                follower_username: myUsername,
-                following_username: username
-              });
-
-            if (error) throw error;
-
-          }
-
-          isFollowing = true;
-        }
-
-        showFollowButton();
-
-        await updateFollowCounts();
-
-      } catch (error) {
-
-        console.error("Follow error:", error);
-
-        alert("Follow error: " + error.message);
-
-      } finally {
-
-        followBtn.disabled = false;
-
-      }
-
-    });
-
-  } catch (error) {
-
-    console.error("Profile error:", error);
-
-    alert("Profile error: " + error.message);
+    async function openUserProfile(username) {
+const feed = document.querySelector(".feed");
+const currentUser = JSON.parse(
+localStorage.getItem("vibely_current_user") || "null"
+);
+
+if (!username) return;
+
+const isOwnProfile =
+currentUser?.username === username;
+
+feed.style.display = "block";
+
+feed.innerHTML = `
+
+<div class="post" style="padding:20px;text-align:center;">  <div style="font-size:65px;">👤</div>      <h2>${escapeHtml(username)}</h2>      <p style="color:#666;">@${escapeHtml(username)}</p>      <div style="    
+    display:flex;    
+    justify-content:space-around;    
+    padding:18px;    
+    background:#f5f5f5;    
+    border-radius:12px;    
+    margin-top:20px;    
+  ">    
+    <div>    
+      <b id="otherPosts">0</b><br>Posts    
+    </div>    
+    <div>    
+      <b id="otherFollowers">0</b><br>Followers    
+    </div>    
+    <div>    
+      <b id="otherFollowing">0</b><br>Following    
+    </div>    
+  </div>    ${isOwnProfile ? "" :     <button     style="width:100%;padding:12px;margin-top:15px;"     disabled     >     Follow (Coming Soon)     </button>    }
+
+</div>    <div id="otherUserPosts"></div>  `;
+
+const { data, error } = await supabaseClient
+.from("posts")
+.select("id,username,caption,video_url,likes")
+.eq("username", username)
+.order("id", { ascending: false });
+
+if (error) {
+console.error(error);
+return;
+}
+
+document.getElementById("otherPosts").textContent =
+data.filter(post => post.video_url).length;
+
+const postsBox = document.getElementById("otherUserPosts");
+
+data.filter(post => post.video_url).forEach(post => {
+const item = document.createElement("div");
+item.className = "post";
+
+const isImage =
+/.(jpg|jpeg|png|gif|webp|avif)(?|$)/i.test(
+post.video_url || ""
+);
+
+item.innerHTML = `
+
+  <p>${escapeHtml(post.caption || "")}</p>    
+  ${    
+    isImage    
+      ? `<img src="${post.video_url}" style="width:100%;border-radius:12px;">`    
+      : `<video src="${post.video_url}" controls playsinline style="width:100%;"></video>`    
+  }    
+  <p>❤️ ${post.likes || 0} likes</p>    
+`;    postsBox.appendChild(item);
+Es ko htana hai na
 
   }
 
