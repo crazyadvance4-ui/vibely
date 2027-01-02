@@ -1508,105 +1508,48 @@ status.textContent = "⏳ Photo/Video upload ho raha hai...";
     // =========================
     // ADD VIDEO POST TO FEED
     // =========================
-    
-function addVideoPostToFeed(postData) {
 
+    function addVideoPostToFeed(postData) {
   const feed = document.querySelector(".feed");
+  if (!feed || !postData) return;
 
   const post = document.createElement("div");
-
   post.className = "post";
-
   post.dataset.postId = postData.id;
-  const isImage = /\.(jpg|jpeg|png|gif|webp|avif)(\?|$)/i.test(
-  postData.video_url || ""
-);
+
+  const url = postData.video_url || "";
+  const isImage = /\.(jpg|jpeg|png|gif|webp|avif)(\?|$)/i.test(url);
+
+  const mediaHtml = isImage
+    ? `<div class="video"><img src="${escapeHtml(url)}" alt="Vibely photo" style="width:100%;height:auto;display:block;"></div>`
+    : `<div class="video"><video controls playsinline preload="metadata" src="${escapeHtml(url)}"></video></div>`;
 
   post.innerHTML = `
-
-    <div class="user">
-      👤 ${escapeHtml(postData.username)}
-    </div>
-    
-${isImage
-  ? `
-    <div class="video">
-      <img
-        src="${postData.video_url}"
-        alt="Vibely photo"
-        style="width:100%;height:auto;display:block;"
-    </div>
-  `
-  : `
-    <div class="video">
-      <video
-        controls
-        playsinline
-        preload="metadata"
-        src="${postData.video_url}"
-      ></video>
-    </div>
-  `
-}
-    
+    <div class="user">👤 ${escapeHtml(postData.username || "Vibely User")}</div>
+    ${mediaHtml}
     <div class="actions">
-
-      <button
-        class="action-btn like-btn"
-        onclick="likePost(this)"
-      >
-        ❤️
-      </button>
-
-      <span class="like-count">
-        ${postData.likes || 0} likes
-      </span>
-
-      <button
-        class="action-btn"
-        onclick="toggleComments(this)"
-      >
-        💬
-      </button>
-
-      <button
-        class="action-btn"
-        onclick="sharePost(this)"
-      >
-        ↗️
-      </button>
-
+      <button class="action-btn like-btn" onclick="likePost(this)">❤️</button>
+      <span class="like-count">${postData.likes || 0} likes</span>
+      <button class="action-btn" onclick="toggleComments(this)">💬</button>
+      <button class="action-btn" onclick="sharePost(this)">↗️</button>
     </div>
-
-    <div class="caption">
-      ${escapeHtml(postData.caption || "")}
-    </div>
-
+    <div class="caption">${escapeHtml(postData.caption || "")}</div>
     <div class="comments">
-
       <div>
-
-        <input
-          type="text"
-          placeholder="Write a comment..."
-        >
-
-        <button onclick="addComment(this)">
-          Post
-        </button>
-
+        <input type="text" placeholder="Write a comment...">
+        <button onclick="addComment(this)">Post</button>
       </div>
-
       <div class="comment-list"></div>
-
     </div>
-
   `;
 
-  feed.insertBefore(post,
- feed.firstChild);
+  feed.insertBefore(post, feed.firstChild);
 
-  loadComments(postData.id);
+  if (typeof loadComments === "function" && postData.id) {
+    loadComments(postData.id);
+  }
+}
+
 }
 
 
