@@ -541,6 +541,11 @@
 
   <script>
     function openUpload() {
+      <script>
+window.addEventListener("error", (e) => {
+  alert("JS Error: " + e.message + " (Line " + e.lineno + ")");
+});
+function openUpload() {
   const uploadBox = document.getElementById("uploadBox");
 
   if (!uploadBox) {
